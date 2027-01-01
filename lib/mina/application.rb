@@ -13,12 +13,12 @@ module Mina
       'mina'
     end
 
-    # :nocov:
+    # simplecov:disable
     def run(*args)
       Rake.application = self
       super(*args)
     end
-    # :nocov:
+    # simplecov:enable
 
     def sort_options(options)
       options_not_applicable_to_mina = /--#{Regexp.union(['quiet', 'silent', 'verbose', 'dry-run'])}/
