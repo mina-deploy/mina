@@ -57,10 +57,16 @@ end
 
 desc 'Rollbacks the latest release'
 task :rollback do
+  command %(
+    if [ $(ls -1A "#{fetch(:releases_path)}" | wc -l) -lt 2 ]; then
+      echo "! ERROR: there is no previous release to roll back to."
+      exit 1
+    fi
+  ), quiet: true
+
   comment %(Rolling back to previous release)
 
   in_path fetch(:releases_path) do
-    # TODO: add check if there are more than 1 release
     command %{rollback_release=$(ls -1A | sort -n | tail -n 2 | head -n 1)}
     comment %(Rollbacking to release: $rollback_release)
     command %(ln -nfs #{fetch(:releases_path)}/$rollback_release #{fetch(:current_path)})

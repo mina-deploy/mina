@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Stands in for ssh in specs: runs the remote script (everything after --) locally.
+while [ "$1" != "--" ]; do shift; done
+shift
+exec bash -c "$*"

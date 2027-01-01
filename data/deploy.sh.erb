@@ -22,20 +22,7 @@ if [ ! -d "<%= fetch(:releases_path) %>" ]; then
   exit 16
 fi
 
-# Check lockfile
-if [ -e "<%= fetch(:lock_file) %>" ]; then
-  echo "! ERROR: another deployment is ongoing."
-  echo "The file '<%= fetch(:lock_file) %>' was found. File was last modified at $(stat -c %y <%= fetch(:lock_file) %>)"
-  echo "If no other deployment is ongoing, run 'mina deploy:force_unlock' to delete the file."
-  exit 17
-fi
-
-# Determine $previous_path and other variables
-[ -h "<%= fetch(:current_path) %>" ] && [ -d "<%= fetch(:current_path) %>" ] && previous_path=$(cd "<%= fetch(:current_path) %>" >/dev/null && pwd -LP)
 build_path="./tmp/build-$(date +%s)$RANDOM"
-
-version="<%= next_version %>"
-release_path="<%= fetch(:releases_path) %>/$version"
 
 # Sanity check
 if [ -e "$build_path" ]; then
@@ -43,10 +30,29 @@ if [ -e "$build_path" ]; then
   exit 18
 fi
 
+# Acquire the lock. With noclobber (set -C), checking for the file and creating it is a single
+# atomic step, so only one of several simultaneous deploys can succeed.
+# Anything that depends on the state of the releases must come after this.
+if ! (set -C; : > "<%= fetch(:lock_file) %>") 2>/dev/null; then
+  if [ -e "<%= fetch(:lock_file) %>" ]; then
+    echo "! ERROR: another deployment is ongoing."
+    echo "The file '<%= fetch(:lock_file) %>' was found. File was last modified at $(stat -c %y "<%= fetch(:lock_file) %>")"
+    echo "If no other deployment is ongoing, run 'mina deploy:force_unlock' to delete the file."
+  else
+    echo "! ERROR: could not create the lock file '<%= fetch(:lock_file) %>'."
+  fi
+  exit 17
+fi
+
+# Determine $previous_path and other variables
+[ -h "<%= fetch(:current_path) %>" ] && [ -d "<%= fetch(:current_path) %>" ] && previous_path=$(cd "<%= fetch(:current_path) %>" >/dev/null && pwd -LP)
+
+version="<%= next_version %>"
+release_path="<%= fetch(:releases_path) %>/$version"
+
 # Bootstrap script (in deployer)
 (
   echo "-----> Creating a temporary build path"
-  <%= echo_cmd %[touch "#{fetch(:lock_file)}"] %> &&
   <%= echo_cmd %[mkdir -p "$build_path"] %> &&
   <%= echo_cmd %[cd "$build_path"] %> &&
   (
@@ -109,7 +115,12 @@ fi
   )
   (
     echo "Unlinking current"
-    [ -n "$previous_path" ] && <%= echo_cmd %[ln -nfs "$previous_path" "#{fetch(:current_path)}"] %>
+    if [ -n "$previous_path" ]; then
+      <%= echo_cmd %[ln -nfs "$previous_path" "#{fetch(:current_path)}"] %>
+    elif [ "$(readlink "<%= fetch(:current_path) %>")" = "$release_path" ]; then
+      # No previous release to go back to, so don't leave a dangling symlink
+      <%= echo_cmd %[rm -f "#{fetch(:current_path)}"] %>
+    fi
   )
 
   # Unlock

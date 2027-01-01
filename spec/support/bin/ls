@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Slows down `ls`, which the deploy script uses to pick the next version,
+# so that simultaneous deploys in specs reliably overlap.
+[ -n "$SLOW_LS" ] && sleep 0.5
+PATH="${PATH#*:}" exec ls "$@"
