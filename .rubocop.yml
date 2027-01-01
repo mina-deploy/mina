@@ -5,11 +5,7 @@ AllCops:
   NewCops: enable
   Exclude:
     - vendor/bundle/**/*
-  TargetRubyVersion: 2.6
-
-# TODO: require a minimum Ruby version (breaking change)
-Gemspec/RequiredRubyVersion:
-  Enabled: false
+  TargetRubyVersion: 3.3
 
 Layout/LineLength:
   Max: 140

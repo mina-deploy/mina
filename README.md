@@ -1,7 +1,5 @@
 # Mina
 
-[![Gem Version](https://badge.fury.io/rb/mina.svg)](https://badge.fury.io/rb/mina)
-
 ![mina](/docs/assets/images/mina.png?raw=true)
 
 Really fast deployer and server automation tool.
@@ -10,7 +8,7 @@ Really fast deployer and server automation tool.
 
 _Fork of the main Mina project, updated for usage with Ruby 3.3 and above, and Bundler 4 and above._
 
-**This is a readme of the current master, version 1.0.0. If you are using older mina (pre 0.3) please take a look at [0.3 readme](https://github.com/mina-deploy/mina/blob/v0.3.8/Readme.md)**
+This fork is not published on RubyGems: `gem install mina` installs the [original project](https://github.com/mina-deploy/mina).
 
 Mina works really fast because it's a deploy Bash script generator. It
 generates an entire procedure as a Bash script and runs it remotely in the
@@ -18,10 +16,27 @@ server.
 
 Compare this to the likes of [Capistrano](https://github.com/capistrano/capistrano), where it opens an SSH connection and runs each command in sequence, Mina only creates a SSH session and sends *one* command.
 
-    $ gem install mina
-    $ mina init
+Installation
+----------------
 
-Mina requires ruby 2.0.0 or greater. For older versions of Ruby, please use [0.3.8 version](https://github.com/mina-deploy/mina/blob/v0.3.8/).
+Add Mina to your application's `Gemfile`:
+
+```ruby
+gem 'mina', github: 'tomnatt/mina', require: false
+```
+
+Then install it and create a sample `config/deploy.rb`:
+
+    $ bundle install
+    $ bundle exec mina init
+
+Requirements
+----------------
+
+- Ruby 3.3 or greater on the machine you deploy from.
+- Bundler 2.1 or greater on the server, if you use `mina/bundler` or `mina/rails`. Bundler 4 is supported.
+
+For older versions of Ruby, please use the [original project](https://github.com/mina-deploy/mina).
 
 Documentation
 ----------------
@@ -44,7 +59,7 @@ Released under the [MIT License](https://www.opensource.org/licenses/mit-license
 Credits
 ----------------
 
-Mina is maintained and sponsored by [Infinum](https://infinum.com).
+The original Mina project is maintained and sponsored by [Infinum](https://infinum.com).
 
 You can reach us on twitter [Stef](https://twitter.com/_Beast_) & [Infinum](https://twitter.com/infinum).
 

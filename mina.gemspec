@@ -20,6 +20,7 @@ Gem::Specification.new do |spec|
   spec.executables = Dir['bin/*'].map { |f| File.basename(f) }
   spec.licenses = ['MIT']
   spec.require_paths = ['lib', 'tasks']
+  spec.required_ruby_version = '>= 3.3'
 
   spec.add_dependency 'rake'
   spec.add_development_dependency 'pry'
