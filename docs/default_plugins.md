@@ -141,7 +141,8 @@ loads:
   :bundle_bin             #=> 'bundle'
   :bundle_path            #=> 'vendor/bundle'
   :bundle_withouts        #=> 'development test'
-  :bundle_options         #=> "--without #{fetch(:bundle_withouts)} --path "#{fetch(:bundle_path)}" --deployment"
+  :bundle_deployment      #=> true
+  :bundle_options         #=> '' ## Extra flags for `bundle install`, e.g. '--jobs 4'
   :shared_dirs            #=> fetch(:shared_dirs, []).push(fetch(:bundle_path)) ## Add `bundle_path` to `shared_dirs`
 ```
 
